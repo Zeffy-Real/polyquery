@@ -1,9 +1,18 @@
+import type { Metadata } from "next";
+import { AuthProvider } from "@/lib/auth";
 import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "PolyQuery - AI Gateway",
+  description: "Enterprise Multi-Model AI Gateway",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className="antialiased">
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }
