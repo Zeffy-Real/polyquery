@@ -83,11 +83,19 @@ export interface HealthStatus {
 
 // ---- Model Adapter ----
 
+export interface ProviderHealth {
+  available: boolean;
+  latency_ms: number;
+  success_rate_1h: number;
+  last_error?: string;
+}
+
 export interface ModelAdapter {
-  providerName: ProviderName;
+  readonly provider: string;
+  readonly models: string[];
   chat(request: ChatRequest): Promise<ChatResponse>;
   stream(request: ChatRequest): AsyncGenerator<ChatChunk>;
-  healthCheck(): Promise<boolean>;
+  checkHealth(): Promise<ProviderHealth>;
 }
 
 // ---- Cache ----
