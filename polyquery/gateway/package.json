@@ -8,6 +8,7 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@polyquery/shared": "workspace:*",
     "hono": "^4.0",
     "better-sqlite3": "^11.0",
     "hnswlib-node": "^3.0",

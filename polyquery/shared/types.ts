@@ -180,6 +180,8 @@ export interface Project {
   updatedAt: string;
 }
 
+export type ApiKeyRole = "owner" | "admin" | "member" | "viewer" | "developer";
+
 export interface ApiKey {
   id: string;
   keyHash: string;
@@ -190,7 +192,7 @@ export interface ApiKey {
     workspaceId?: string;
     projectId?: string;
   };
-  role: Role;
+  role: ApiKeyRole;
   permissions: string[];
   enabled: boolean;
   lastUsedAt?: string;

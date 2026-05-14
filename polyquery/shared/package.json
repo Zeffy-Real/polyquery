@@ -2,5 +2,8 @@
   "name": "@polyquery/shared",
   "version": "0.1.0",
   "type": "module",
-  "main": "./types.ts"
+  "main": "./types.ts",
+  "exports": {
+    ".": "./types.ts"
+  }
 }
