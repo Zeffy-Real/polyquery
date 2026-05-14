@@ -393,30 +393,42 @@ prompt_ab_tests (id, project_id, version_a_id, version_b_id, traffic_split, star
 
 ## 17. 项目结构
 
+仓库根目录 (`mid-level-claude-projects/`) 下 6 个独立项目文件夹：
+
+```
+mid-level-claude-projects/
+├── polyquery/              # AI 多模型网关
+├── documind/               # 文档合规审查平台
+├── collab-canvas/          # 实时协作智能白板
+├── tracelens/              # LLM 可观测性平台
+├── devpulse-ai/            # 智能运维事故响应
+├── servmind/               # 智能工单客服平台
+└── docs/
+    └── superpowers/
+        └── specs/          # 所有设计文档
+```
+
+**PolyQuery 内部结构：**
+
 ```
 polyquery/
-├── packages/
-│   ├── gateway/          # Hono API 网关
-│   │   ├── src/
-│   │   │   ├── adapters/     # 模型供应商适配器
-│   │   │   ├── cache/        # L1 + L2 缓存
-│   │   │   ├── core/         # 路由引擎、fallback、限流
-│   │   │   ├── db/           # SQLite schema & queries
-│   │   │   ├── middleware/   # Auth、限流、日志
-│   │   │   ├── routes/       # API 端点
-│   │   │   └── index.ts
-│   │   └── tests/
-│   ├── web/             # Next.js 前端
-│   │   ├── app/
-│   │   │   ├── admin/       # Admin Console 页面
-│   │   │   ├── developer/   # Developer Portal 页面
-│   │   │   └── layout.tsx
-│   │   └── components/
-│   └── shared/          # 共享类型 & 工具
-│       └── types.ts
-├── docs/
-│   └── superpowers/
-│       └── specs/
-│           └── 2026-05-14-polyquery-design.md
+├── gateway/                # Hono API 网关
+│   ├── src/
+│   │   ├── adapters/       # 模型供应商适配器
+│   │   ├── cache/          # L1 + L2 缓存
+│   │   ├── core/           # 路由引擎、fallback、限流
+│   │   ├── db/             # SQLite schema & queries
+│   │   ├── middleware/     # Auth、限流、日志
+│   │   ├── routes/         # API 端点
+│   │   └── index.ts
+│   └── tests/
+├── web/                    # Next.js 前端
+│   ├── app/
+│   │   ├── admin/          # Admin Console 页面
+│   │   ├── developer/      # Developer Portal 页面
+│   │   └── layout.tsx
+│   └── components/
+├── shared/                 # 共享类型 & 工具
+│   └── types.ts
 └── package.json
 ```
