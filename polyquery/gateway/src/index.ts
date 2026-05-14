@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { initializeDatabase } from "./db/schema";
 import { seedDatabase } from "./db/seed";
+import { auditLog } from "./middleware/audit-log";
 
 const app = new Hono();
 
@@ -12,6 +13,8 @@ app.use("*", cors({
   allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowHeaders: ["Content-Type", "Authorization"],
 }));
+
+app.use("*", auditLog);
 
 try {
   initializeDatabase();
@@ -30,3 +33,21 @@ export default {
   port,
   fetch: app.fetch,
 };
+
+declare module "hono" {
+  interface ContextVariableMap {
+    apiKey: {
+      id: string;
+      projectId: string;
+      workspaceId: string;
+      orgId: string;
+      role: string;
+      rateLimit: number | null;
+    };
+    user: {
+      id: string;
+      email: string;
+      name: string;
+    };
+  }
+}
