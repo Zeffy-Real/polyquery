@@ -4,36 +4,48 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 
 const adminLinks = [
-  { href: "/admin/dashboard", label: "Dashboard", icon: "📊" },
-  { href: "/admin/workspaces", label: "Workspaces", icon: "🏢" },
-  { href: "/admin/logs", label: "Logs", icon: "📋" },
+  { href: "/admin/dashboard", label: "仪表盘", icon: "⊞" },
+  { href: "/admin/workspaces", label: "工作空间", icon: "⊡" },
 ];
 
-export function Sidebar() {
+function NavIcon({ name }: { name: string }) {
+  return <span className="nav-icon">{name}</span>;
+}
+
+export function AdminSidebar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
 
   return (
-    <aside className="w-64 bg-gray-900 text-white min-h-screen flex flex-col">
-      <div className="p-4 border-b border-gray-700">
-        <h1 className="text-xl font-bold">PolyQuery</h1>
-        <span className="text-xs text-gray-400">AI Gateway</span>
+    <aside className="sidebar">
+      <div className="sidebar-brand">
+        <h1>PolyQuery</h1>
+        <span>管理控制台</span>
       </div>
-      <nav className="flex-1 p-2">
+      <nav className="sidebar-nav">
         {adminLinks.map((link) => (
-          <Link key={link.href} href={link.href}
-            className={`flex items-center gap-2 px-3 py-2 rounded mb-1 text-sm transition-colors ${
-              pathname.startsWith(link.href) ? "bg-blue-600 text-white" : "text-gray-300 hover:bg-gray-800"
-            }`}
+          <Link
+            key={link.href}
+            href={link.href}
+            className={pathname === link.href || pathname.startsWith(link.href + "/") ? "active" : ""}
           >
-            <span>{link.icon}</span>
+            <NavIcon name={link.icon} />
             {link.label}
           </Link>
         ))}
       </nav>
-      <div className="p-4 border-t border-gray-700">
-        <p className="text-sm text-gray-400">{user?.email}</p>
-        <button onClick={logout} className="text-xs text-red-400 hover:text-red-300 mt-1">Logout</button>
+      <div className="sidebar-footer">
+        <div className="avatar">{user?.name?.charAt(0)?.toUpperCase() || "A"}</div>
+        <div className="user-info">
+          <p className="user-email">{user?.email || ""}</p>
+        </div>
+        <button
+          onClick={logout}
+          className="btn btn-ghost"
+          style={{ color: "var(--gray-400)", fontSize: 12, padding: "4px 8px" }}
+        >
+          退出
+        </button>
       </div>
     </aside>
   );

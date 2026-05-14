@@ -3,35 +3,45 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const devLinks = [
-  { href: "/developer", label: "Home", icon: "🏠" },
-  { href: "/developer/docs", label: "API Docs", icon: "📖" },
-  { href: "/developer/playground", label: "Playground", icon: "🧪" },
-  { href: "/developer/keys", label: "API Keys", icon: "🔑" },
-  { href: "/developer/stats", label: "Usage", icon: "📈" },
+  { href: "/developer", label: "概览", icon: "⊡" },
+  { href: "/developer/playground", label: "Playground", icon: "⊚" },
+  { href: "/developer/docs", label: "API 文档", icon: "⊟" },
+  { href: "/developer/keys", label: "API 密钥", icon: "⊕" },
+  { href: "/developer/stats", label: "用量统计", icon: "⊜" },
 ];
+
+function NavIcon({ name }: { name: string }) {
+  return <span className="nav-icon">{name}</span>;
+}
 
 export default function DeveloperLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   return (
     <div className="flex min-h-screen bg-gray-50">
-      <aside className="w-56 bg-white border-r border-gray-200 p-4">
-        <div className="mb-6">
-          <Link href="/developer" className="text-lg font-bold">PolyQuery</Link>
-          <p className="text-xs text-gray-400">Developer Portal</p>
+      <aside className="dev-sidebar">
+        <div className="brand">
+          <Link href="/developer" style={{textDecoration:"none"}}>
+            <h2>PolyQuery</h2>
+          </Link>
+          <p>开发者门户</p>
         </div>
         <nav>
           {devLinks.map(link => (
-            <Link key={link.href} href={link.href}
-              className={`flex items-center gap-2 px-3 py-2 rounded mb-1 text-sm ${
-                pathname === link.href ? "bg-gray-100 font-medium" : "text-gray-600 hover:bg-gray-50"
-              }`}
+            <Link
+              key={link.href}
+              href={link.href}
+              className={pathname === link.href ? "active" : ""}
             >
-              <span>{link.icon}</span> {link.label}
+              <NavIcon name={link.icon} />
+              {link.label}
             </Link>
           ))}
         </nav>
+        <div style={{padding:"16px", borderTop:"1px solid var(--gray-100)", fontSize:12, color:"var(--gray-400)"}}>
+          <a href="/admin/dashboard" style={{color:"var(--brand-500)"}}>管理控制台</a> &nbsp;·&nbsp; v1.0
+        </div>
       </aside>
-      <main className="flex-1 p-6">{children}</main>
+      <main className="dev-main">{children}</main>
     </div>
   );
 }

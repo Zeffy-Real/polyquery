@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Auth Setup</title></head>
+<body style="background:#f9fafb;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:sans-serif;">
+<p style="color:#6b7280;font-size:16px;">Setting up demo session...</p>
+<script>
+(async () => {
+  const params = new URLSearchParams(window.location.search);
+  const redirect = params.get('redirect') || '/admin/dashboard';
+  try {
+    const res = await fetch('http://localhost:3001/admin/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'admin@polyquery.local', password: 'admin123' })
+    });
+    const data = await res.json();
+    if (data.token && data.user) {
+      localStorage.setItem('polyquery_token', data.token);
+      localStorage.setItem('polyquery_user', JSON.stringify(data.user));
+      window.location.href = redirect;
+    } else {
+      document.body.innerHTML = '<p style="color:#ef4444">Auth failed: ' + JSON.stringify(data) + '</p>';
+    }
+  } catch(e) {
+    document.body.innerHTML = '<p style="color:#ef4444">Error: ' + e.message + '</p>';
+  }
+})();
+</script>
+</body></html>

@@ -3,6 +3,7 @@ import { OpenAIAdapter } from "./openai";
 import { AnthropicAdapter } from "./anthropic";
 import { GoogleAdapter } from "./google";
 import { OpenAICompatAdapter } from "./openai-compat";
+import { MockAdapter } from "./mock";
 
 class AdapterRegistry {
   private adapters = new Map<string, ModelAdapter>();
@@ -12,6 +13,7 @@ class AdapterRegistry {
     this.register("anthropic", new AnthropicAdapter());
     this.register("google", new GoogleAdapter());
     this.register("openai-compat", new OpenAICompatAdapter());
+    this.register("mock", new MockAdapter());
   }
 
   register(provider: string, adapter: ModelAdapter): void {

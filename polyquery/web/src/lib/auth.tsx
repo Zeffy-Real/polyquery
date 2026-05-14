@@ -13,16 +13,27 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType>(null!);
 
+function getStoredUser(): User | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const stored = localStorage.getItem("polyquery_user");
+    return stored ? JSON.parse(stored) : null;
+  } catch { return null; }
+}
+
+function getStoredToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("polyquery_token");
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(getStoredUser);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem("polyquery_user");
-    if (stored) {
-      const u = JSON.parse(stored);
-      setUser(u);
-      api.setToken(localStorage.getItem("polyquery_token"));
+    const token = getStoredToken();
+    if (token) {
+      api.setToken(token);
     }
     setLoading(false);
   }, []);
