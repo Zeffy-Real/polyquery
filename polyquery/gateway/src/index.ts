@@ -6,6 +6,7 @@ import { auditLog } from "./middleware/audit-log";
 import { apiKeyAuth } from "./middleware/auth";
 import { rateLimit } from "./middleware/rate-limit";
 import { gatewayRoutes } from "./routes/gateway";
+import { adminRoutes } from "./routes/admin";
 
 const app = new Hono();
 
@@ -31,6 +32,7 @@ try {
 }
 
 app.route("/v1", gatewayRoutes);
+app.route("/admin", adminRoutes);
 
 app.get("/health", (c) => c.json({ status: "ok", timestamp: new Date().toISOString() }));
 
