@@ -5,7 +5,7 @@ import { hashApiKey } from "../core/crypto";
 export const apiKeyAuth = createMiddleware(async (c, next) => {
   const authHeader = c.req.header("Authorization");
   if (!authHeader?.startsWith("Bearer ")) {
-    return c.json({ error: { message: "Missing or invalid Authorization header" } }, 401);
+    return c.json({ error: { message: "Invalid or missing API key" } }, 401);
   }
 
   const rawKey = authHeader.slice(7);
@@ -22,7 +22,7 @@ export const apiKeyAuth = createMiddleware(async (c, next) => {
   `).get(keyHash) as Record<string, unknown> | undefined;
 
   if (!key) {
-    return c.json({ error: { message: "Invalid API key" } }, 401);
+    return c.json({ error: { message: "Invalid or missing API key" } }, 401);
   }
 
   if (key.expires_at && new Date(key.expires_at as string) < new Date()) {

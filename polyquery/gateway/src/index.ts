@@ -3,18 +3,22 @@ import { cors } from "hono/cors";
 import { initializeDatabase } from "./db/schema";
 import { seedDatabase } from "./db/seed";
 import { auditLog } from "./middleware/audit-log";
+import { apiKeyAuth } from "./middleware/auth";
+import { rateLimit } from "./middleware/rate-limit";
 
 const app = new Hono();
 
 app.use("*", cors({
-  origin: process.env.NODE_ENV === "production"
-    ? ["http://localhost:3000"]
-    : "*",
-  allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  origin: "*",
+  allowMethods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   allowHeaders: ["Content-Type", "Authorization"],
+  maxAge: 86400,
 }));
 
 app.use("*", auditLog);
+
+// API routes with auth and rate limiting
+app.use("/v1/*", apiKeyAuth, rateLimit);
 
 try {
   initializeDatabase();

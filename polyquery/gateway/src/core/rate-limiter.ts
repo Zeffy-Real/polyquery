@@ -28,4 +28,9 @@ export class RateLimiter {
       if (now > entry.resetAt) this.windows.delete(key);
     }
   }, 300000);
+
+  destroy(): void {
+    clearInterval(this.cleanupTimer);
+    this.windows.clear();
+  }
 }
