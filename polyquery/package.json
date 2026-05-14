@@ -1,0 +1,12 @@
+{
+  "name": "polyquery",
+  "private": true,
+  "workspaces": ["gateway", "web", "shared"],
+  "scripts": {
+    "dev:gateway": "cd gateway && bun run dev",
+    "dev:web": "cd web && bun run dev",
+    "dev": "bun run dev:gateway & bun run dev:web",
+    "build": "cd web && bun run build",
+    "test": "cd gateway && bun test"
+  }
+}
