@@ -5,6 +5,7 @@ import { seedDatabase } from "./db/seed";
 import { auditLog } from "./middleware/audit-log";
 import { apiKeyAuth } from "./middleware/auth";
 import { rateLimit } from "./middleware/rate-limit";
+import { gatewayRoutes } from "./routes/gateway";
 
 const app = new Hono();
 
@@ -28,6 +29,8 @@ try {
   console.error("Failed to initialize database:", error);
   process.exit(1);
 }
+
+app.route("/v1", gatewayRoutes);
 
 app.get("/health", (c) => c.json({ status: "ok", timestamp: new Date().toISOString() }));
 
