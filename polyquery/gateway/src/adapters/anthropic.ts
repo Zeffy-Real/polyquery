@@ -132,6 +132,7 @@ export class AnthropicAdapter implements ModelAdapter {
     let messageId = "";
     let modelName = model;
     let created = Math.floor(Date.now() / 1000);
+    let messageDeltaReceived = false;
 
     while (true) {
       const { done, value } = await reader.read();
@@ -164,6 +165,7 @@ export class AnthropicAdapter implements ModelAdapter {
                 choices: [{ index: 0, delta: { content: parsed.delta.text }, finish_reason: null }],
               };
             } else if (parsed.type === "message_delta") {
+              messageDeltaReceived = true;
               const finishReason = this.mapStopReason(parsed.delta as unknown as { stop_reason?: string });
               yield {
                 id: messageId,
@@ -180,14 +182,16 @@ export class AnthropicAdapter implements ModelAdapter {
       }
     }
 
-    // Final chunk
-    yield {
-      id: messageId,
-      object: "chat.completion.chunk",
-      created,
-      model: modelName,
-      choices: [{ index: 0, delta: {}, finish_reason: "stop" }],
-    };
+    // Final chunk — only emit if message_delta didn't already provide finish_reason
+    if (!messageDeltaReceived) {
+      yield {
+        id: messageId,
+        object: "chat.completion.chunk",
+        created,
+        model: modelName,
+        choices: [{ index: 0, delta: {}, finish_reason: "stop" }],
+      };
+    }
   }
 
   async checkHealth(): Promise<ProviderHealth> {

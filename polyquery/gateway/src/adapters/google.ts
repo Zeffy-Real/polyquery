@@ -37,7 +37,7 @@ export class GoogleAdapter implements ModelAdapter {
   readonly provider = "google";
   readonly models = ["gemini-2.5-pro", "gemini-2.5-flash"];
   private apiKey: string;
-  private baseUrl = "https://generativelanguage.googleapis.com/v1beta";
+  private baseUrl = "https://generativelanguage.googleapis.com/v1";
 
   constructor(apiKey?: string) {
     this.apiKey = apiKey || process.env.GOOGLE_API_KEY || "";
@@ -106,7 +106,7 @@ export class GoogleAdapter implements ModelAdapter {
     const reader = res.body!.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
-    let chunkIndex = 0;
+    const streamId = `google-${Date.now()}`;
     const created = Math.floor(Date.now() / 1000);
 
     while (true) {
@@ -129,7 +129,7 @@ export class GoogleAdapter implements ModelAdapter {
             if (text) {
               const finishReason = this.mapFinishReason(parsed.candidates[0]?.finishReason);
               yield {
-                id: `google-${Date.now()}-${chunkIndex++}`,
+                id: streamId,
                 object: "chat.completion.chunk",
                 created,
                 model,
@@ -172,19 +172,33 @@ export class GoogleAdapter implements ModelAdapter {
   }
 
   private convertMessagesToGoogle(messages: ChatMessage[]): GoogleContent[] {
+    // Find the system message text
+    const systemMessage = messages.find((m) => m.role === "system");
+    const systemText = systemMessage?.content || "";
+
     const contents: GoogleContent[] = [];
+    let firstUserHandled = false;
+
     for (const msg of messages) {
       if (msg.role === "system") {
         // Gemini doesn't have native system role; prepend to first user message
         continue;
       }
       const role = msg.role === "assistant" ? "model" : "user";
+
+      let content = msg.content;
+      // Prepend system text to first user message
+      if (role === "user" && systemText && !firstUserHandled) {
+        content = `[System: ${systemText}]\n\n${content}`;
+        firstUserHandled = true;
+      }
+
       // Merge consecutive messages from same role
       const last = contents[contents.length - 1];
       if (last && last.role === role) {
-        last.parts.push({ text: msg.content });
+        last.parts.push({ text: content });
       } else {
-        contents.push({ role, parts: [{ text: msg.content }] });
+        contents.push({ role, parts: [{ text: content }] });
       }
     }
     return contents;
