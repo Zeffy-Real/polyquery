@@ -1,3 +1,5 @@
+import { randomUUID } from "crypto";
+import { password } from "bun";
 import { getDb } from "./connection";
 import { generateApiKey, hashApiKey } from "../core/crypto";
 
@@ -7,13 +9,13 @@ export function seedDatabase(): void {
   const orgExists = db.prepare("SELECT id FROM organizations LIMIT 1").get();
   if (orgExists) return;
 
-  const nanoid = () => crypto.randomUUID();
+  const generateId = () => randomUUID();
 
-  const orgId = nanoid();
-  const wsId = nanoid();
-  const projId = nanoid();
-  const adminId = nanoid();
-  const apikeyId = nanoid();
+  const orgId = generateId();
+  const wsId = generateId();
+  const projId = generateId();
+  const adminId = generateId();
+  const apikeyId = generateId();
 
   // Org
   db.prepare("INSERT INTO organizations (id, name, slug, plan) VALUES (?, ?, ?, ?)").run(orgId, "Default Org", "default", "pro");
@@ -25,7 +27,6 @@ export function seedDatabase(): void {
   db.prepare("INSERT INTO projects (id, workspace_id, name, default_model) VALUES (?, ?, ?, ?)").run(projId, wsId, "Default Project", "openai/gpt-4o-mini");
 
   // Admin user (password: admin123)
-  const { password } = require("bun");
   db.prepare("INSERT INTO users (id, email, password_hash, name) VALUES (?, ?, ?, ?)").run(adminId, "admin@polyquery.local", password.hashSync("admin123"), "Admin");
 
   // Admin role

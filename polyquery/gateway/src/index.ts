@@ -5,10 +5,22 @@ import { seedDatabase } from "./db/seed";
 
 const app = new Hono();
 
-app.use("*", cors());
+app.use("*", cors({
+  origin: process.env.NODE_ENV === "production"
+    ? ["http://localhost:3000"]
+    : "*",
+  allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowHeaders: ["Content-Type", "Authorization"],
+}));
 
-initializeDatabase();
-seedDatabase();
+try {
+  initializeDatabase();
+  seedDatabase();
+  console.log("Database initialized successfully");
+} catch (error) {
+  console.error("Failed to initialize database:", error);
+  process.exit(1);
+}
 
 app.get("/health", (c) => c.json({ status: "ok", timestamp: new Date().toISOString() }));
 
