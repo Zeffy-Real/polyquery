@@ -8,5 +8,8 @@
     "dev": "bun run dev:gateway",
     "build": "cd web && bun run build",
     "test": "cd gateway && bun test"
+  },
+  "devDependencies": {
+    "@swc/helpers": "^0.5.21"
   }
 }
